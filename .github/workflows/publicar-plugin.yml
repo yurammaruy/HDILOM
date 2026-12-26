@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - "plugin/**"
+      - "images/icon.png"
       - ".github/workflows/publicar-plugin.yml"
   workflow_dispatch:
 
@@ -100,7 +101,7 @@ jobs:
             gh release upload "$TAG" out/latest.zip --clobber
           else
             gh release create "$TAG" out/latest.zip --latest \
-              --title "HDILOM $TAG" \
+              --title "How does it look on me? $TAG" \
               --notes "Plugin How does it look on me? Instale pelo link do README (Custom Plugin Repositories do Dalamud)."
           fi
 
@@ -125,6 +126,7 @@ jobs:
             "Name": "How does it look on me?",
             "InternalName": "HDILOM",
             "Punchline": txt("Punchline"),
+              "IconUrl": f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/main/images/icon.png",
             "Description": txt("Description"),
             "Tags": ["glamour", "npc", "examine"],
             "ApplicableVersion": "any",

@@ -1,22 +1,26 @@
-# How does it look on me? (HDILOM)
+**Português** · [English](README.en.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md)
 
-### Você já parou no meio da cidade pensando: *"que roupa é essa?"*
+<p align="center"><img src="images/social-card.jpg" alt="How does it look on me?" width="100%"></p>
 
-Aquele vendedor com o casaco perfeito. Aquela moradora com a saia que combina com o seu próximo glamour. Você olha, gira a câmera, tira print... e continua sem saber o nome.
+# How does it look on me?
 
-**O HDILOM responde em dois cliques.** Clique com o botão direito no NPC, escolha **Examinar** e veja o que ele está vestindo.
+### Você já parou no meio da cidade pensando: *“que roupa é essa?”*
 
-## Do "quero essa roupa" ao "ficou bem em mim"
+Aquele vendedor com o casaco perfeito. Aquela moradora com a saia que combina com o seu próximo glamour. **How does it look on me? “HDILOM”** responde em dois cliques: botão direito no NPC, **Examinar**, e o mistério acabou.
 
-| Você quer | O HDILOM faz |
+<p align="center"><img src="images/bar-header.png" alt="" width="100%"></p>
+
+## Do “quero essa roupa” ao “ficou bem em mim”
+
+| Você quer | O mod faz |
 | --- | --- |
 | Saber o nome | Mostra cada peça, com ícone e tintura |
 | Ver em você | **Experimentar** uma peça, ou **tudo** de uma vez |
 | Não esquecer | **Link no chat** ou **Copiar nome** |
 | Ver se já tem | **Procurar item** nos seus inventários |
-| Ter outras opções | Lista itens com a **mesma aparência** |
+| Outras opções | Selo **+N**: itens com **o mesmo modelo e textura** da peça, marcados como sugestões |
 
-Seu próximo glamour pode estar parado a poucos passos do aetheryte.
+<p align="center"><img src="images/bar-divider.png" alt="" width="100%"></p>
 
 ## Instale em 1 minuto
 
@@ -29,22 +33,20 @@ Você precisa jogar pelo **XIVLauncher** com o **Dalamud** ativado.
    ```
 3. Digite `/xlplugins`, procure **How does it look on me?** e clique em **Install**.
 
-Pronto. Vá até um NPC e descubra o que ele está vestindo.
-
 ## Como usar
 
-- **Botão direito no NPC:** abre **Examinar** ou **Conversar**.
-- **`/hdilom`:** examina o alvo atual. Sem alvo, abre a janela.
+- **Botão direito no NPC:** **Examinar** ou **Conversar**.
+- **`/hdilom`:** examina o alvo atual.
 - **Botão direito em uma peça:** experimentar, link, copiar ou procurar.
-- **Não quer examinar alguém?** Bloqueie o NPC. Dá para desbloquear na lista **NPCs bloqueados**.
+- **Aba Idioma:** português, inglês, japonês, alemão ou francês. O jogo não tem nomes de itens em português, então nesse modo eles seguem o idioma do seu jogo.
+- **NPCs bloqueados:** você pode bloquear e desbloquear.
 
 ## O que esperar
 
-- Funciona com **NPCs comuns de aparência humanoide**.
-- Monstros e personagens importantes (lista em `plugin/ImportantNpcs.cs`) ficam de fora.
-- Algumas roupas são exclusivas de NPCs: não existe item para o jogador, e o plugin avisa.
-- O provador do jogo pode recusar peças que seu personagem não pode usar.
-
-## Aviso
+- Funciona com NPCs comuns de aparência humanoide; monstros e personagens importantes ficam de fora.
+- Roupas exclusivas de NPC não têm item para o jogador, e o mod avisa.
+- Sugestões podem aceitar menos tinturas que a peça do NPC; o mod avisa. O provador pode recusar peças que seu personagem não usa.
 
 Plugin não oficial, sem vínculo com a Square Enix. Os termos do jogo não permitem ferramentas de terceiros: use por sua conta e risco.
+
+<p align="center"><img src="images/bar-footer.png" alt="" width="100%"></p>

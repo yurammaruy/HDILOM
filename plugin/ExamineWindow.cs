@@ -40,9 +40,31 @@ internal sealed class ExamineWindow : Window
 
     public override void Draw()
     {
+        if (!ImGui.BeginTabBar("abas"))
+            return;
+
+        if (ImGui.BeginTabItem($"{Loc.T(Loc.TabExamine)}###examinar"))
+        {
+            DrawExamine();
+            ImGui.EndTabItem();
+        }
+
+        if (ImGui.BeginTabItem($"{Loc.T(Loc.TabLanguage)}###idioma"))
+        {
+            for (var i = 0; i < Loc.Languages.Length; i++)
+                if (ImGui.RadioButton(Loc.Languages[i], Plugin.Config.Language == i))
+                    plugin.SetLanguage(i);
+            ImGui.EndTabItem();
+        }
+
+        ImGui.EndTabBar();
+    }
+
+    private void DrawExamine()
+    {
         if (Look is null)
         {
-            ImGui.TextUnformatted("Selecione um NPC e use /hdilom.");
+            ImGui.TextUnformatted(Loc.T(Loc.SelectHint));
             DrawOptions();
             return;
         }
@@ -52,17 +74,17 @@ internal sealed class ExamineWindow : Window
         ImGui.Separator();
 
         // Armas no topo.
-        DrawSlot(10, "Arma");
+        DrawSlot(10);
         ImGui.SameLine();
-        DrawSlot(11, "2ª mão");
+        DrawSlot(11);
 
         // Coluna esquerda, painel central, coluna direita.
         ImGui.BeginGroup();
-        DrawSlot(0, "Cabeça");
-        DrawSlot(1, "Corpo");
-        DrawSlot(2, "Mãos");
-        DrawSlot(3, "Pernas");
-        DrawSlot(4, "Pés");
+        DrawSlot(0);
+        DrawSlot(1);
+        DrawSlot(2);
+        DrawSlot(3);
+        DrawSlot(4);
         ImGui.EndGroup();
 
         ImGui.SameLine();
@@ -70,14 +92,14 @@ internal sealed class ExamineWindow : Window
         ImGui.SameLine();
 
         ImGui.BeginGroup();
-        DrawSlot(5, "Brinco");
-        DrawSlot(6, "Colar");
-        DrawSlot(7, "Pulso");
-        DrawSlot(8, "Anel D");
-        DrawSlot(9, "Anel E");
+        DrawSlot(5);
+        DrawSlot(6);
+        DrawSlot(7);
+        DrawSlot(8);
+        DrawSlot(9);
         ImGui.EndGroup();
 
-        if (ImGui.Button("Experimentar tudo", new Vector2(-1, 0)))
+        if (ImGui.Button(Loc.T(Loc.TryAll), new Vector2(-1, 0)))
         {
             foreach (var piece in Look.Pieces.Where(p => p.Items.Count > 0))
                 plugin.TryOn(piece.Items[0].RowId, piece.Stain0, piece.Stain1);
@@ -89,7 +111,7 @@ internal sealed class ExamineWindow : Window
     private void DrawOptions()
     {
         var menu = Plugin.Config.RightClickMenu;
-        if (ImGui.Checkbox("Menu no botão direito (NPCs)", ref menu))
+        if (ImGui.Checkbox(Loc.T(Loc.RightClickOption), ref menu))
         {
             Plugin.Config.RightClickMenu = menu;
             Plugin.Interface.SavePluginConfig(Plugin.Config);
@@ -98,13 +120,13 @@ internal sealed class ExamineWindow : Window
         // Bloquear pede confirmação, para evitar clique acidental.
         if (Look is not null)
         {
-            if (ImGui.SmallButton("Não examinar este NPC"))
+            if (ImGui.SmallButton(Loc.T(Loc.Block)))
                 ImGui.OpenPopup("confirmar");
 
             if (ImGui.BeginPopup("confirmar"))
             {
-                ImGui.TextUnformatted($"Bloquear {Look.Name}?");
-                if (ImGui.Button("Sim, bloquear"))
+                ImGui.TextUnformatted(string.Format(Loc.T(Loc.BlockQuestion), Look.Name));
+                if (ImGui.Button(Loc.T(Loc.Yes)))
                 {
                     Plugin.Config.BlockedNpcs.Add(Look.NpcId);
                     Plugin.Interface.SavePluginConfig(Plugin.Config);
@@ -113,7 +135,7 @@ internal sealed class ExamineWindow : Window
                 }
 
                 ImGui.SameLine();
-                if (ImGui.Button("Cancelar"))
+                if (ImGui.Button(Loc.T(Loc.Cancel)))
                     ImGui.CloseCurrentPopup();
 
                 ImGui.EndPopup();
@@ -126,14 +148,14 @@ internal sealed class ExamineWindow : Window
     private static void DrawBlocked()
     {
         var blocked = Plugin.Config.BlockedNpcs;
-        if (blocked.Count == 0 || !ImGui.CollapsingHeader($"NPCs bloqueados ({blocked.Count})###bloqueados"))
+        if (blocked.Count == 0 || !ImGui.CollapsingHeader($"{Loc.T(Loc.Blocked)} ({blocked.Count})###bloqueados"))
             return;
 
         var names = Plugin.Data.GetExcelSheet<ENpcResident>();
         foreach (var id in blocked.ToArray())
         {
             var name = names.TryGetRow(id, out var npc) ? npc.Singular.ExtractText() : $"NPC {id}";
-            if (ImGui.SmallButton($"Desbloquear##{id}"))
+            if (ImGui.SmallButton($"{Loc.T(Loc.Unblock)}##{id}"))
             {
                 blocked.Remove(id);
                 Plugin.Interface.SavePluginConfig(Plugin.Config);
@@ -144,7 +166,7 @@ internal sealed class ExamineWindow : Window
         }
     }
 
-    private void DrawSlot(int index, string label)
+    private void DrawSlot(int index)
     {
         var piece = Look!.Pieces.FirstOrDefault(p => p.Index == index);
         var size = new Vector2(48, 48) * Scale;
@@ -164,12 +186,21 @@ internal sealed class ExamineWindow : Window
         else
         {
             // Vazio mostra o nome do espaço; "?" é peça exclusiva de NPC.
-            var text = piece is null ? label : "?";
+            var text = piece is null ? Loc.Slot(index) : "?";
             var textSize = ImGui.CalcTextSize(text);
             draw.AddText(pos + (size - textSize) / 2, piece is null ? 0xFF808080 : 0xFFFFFFFF, text);
         }
 
         draw.AddRect(pos, pos + size, Frame, 6);
+
+        // Selo dourado: há outros itens com aparência idêntica.
+        if (piece is { Items.Count: > 1 })
+        {
+            var badge = $"+{piece.Items.Count - 1}";
+            var corner = pos + size - ImGui.CalcTextSize(badge) - new Vector2(3, 1);
+            draw.AddRectFilled(corner - new Vector2(3, 0), pos + size, 0xFF20C0FF, 4);
+            draw.AddText(corner, 0xFF000000, badge);
+        }
 
         if (piece is not null)
         {
@@ -177,8 +208,8 @@ internal sealed class ExamineWindow : Window
             {
                 ImGui.BeginTooltip();
                 ImGui.TextUnformatted(Name(piece));
-                ImGui.TextDisabled(piece.Slot + Dyes(piece));
-                ImGui.TextDisabled("Botão direito: opções");
+                ImGui.TextDisabled(Loc.Slot(piece.Index) + Dyes(piece));
+                ImGui.TextDisabled(Loc.T(Loc.HoverHint));
                 ImGui.EndTooltip();
             }
 
@@ -202,23 +233,23 @@ internal sealed class ExamineWindow : Window
         }
 
         var item = piece.Items[0];
-        ImGui.TextDisabled(item.Name.ExtractText());
+        ImGui.TextDisabled(Loc.ItemName(item.RowId));
         ImGui.Separator();
 
-        if (ImGui.Selectable("Experimentar"))
+        if (ImGui.Selectable(Loc.T(Loc.TryOn)))
             plugin.TryOn(item.RowId, piece.Stain0, piece.Stain1);
-        if (ImGui.Selectable("Link no chat"))
+        if (ImGui.Selectable(Loc.T(Loc.Link)))
             Plugin.Chat.Print(SeString.CreateItemLink(item.RowId, false));
-        if (ImGui.Selectable("Copiar nome"))
-            ImGui.SetClipboardText(item.Name.ExtractText());
-        if (ImGui.Selectable("Procurar item"))
+        if (ImGui.Selectable(Loc.T(Loc.Copy)))
+            ImGui.SetClipboardText(Loc.ItemName(item.RowId));
+        if (ImGui.Selectable(Loc.T(Loc.Search)))
             ItemFinderModule.Instance()->SearchForItem(item.RowId, true);
 
         // Outros itens com a mesma aparência.
-        if (piece.Items.Count > 1 && ImGui.BeginMenu("Mesma aparência"))
+        if (piece.Items.Count > 1 && ImGui.BeginMenu(Loc.T(Loc.Identical)))
         {
             foreach (var other in piece.Items.Skip(1))
-                if (ImGui.MenuItem($"Experimentar: {other.Name.ExtractText()}##{other.RowId}"))
+                if (ImGui.MenuItem($"{Loc.T(Loc.TryOn)}: {Loc.ItemName(other.RowId)}##{other.RowId}"))
                     plugin.TryOn(other.RowId, piece.Stain0, piece.Stain1);
             ImGui.EndMenu();
         }
@@ -227,15 +258,15 @@ internal sealed class ExamineWindow : Window
     private void DrawCenter()
     {
         ImGui.PushStyleColor(ImGuiCol.ChildBg, Panel);
-        if (ImGui.BeginChild("centro", new Vector2(190 * Scale, 264 * Scale), true))
+        if (ImGui.BeginChild("centro", new Vector2(230 * Scale, 264 * Scale), true))
         {
             if (selected is null)
             {
-                ImGui.TextWrapped("Passe o mouse para ver o nome. Clique com o botão direito para experimentar.");
+                ImGui.TextWrapped(Loc.T(Loc.CenterHint));
             }
             else
             {
-                ImGui.TextDisabled(selected.Slot);
+                ImGui.TextDisabled(Loc.Slot(selected.Index));
                 if (selected.Items.Count > 0)
                 {
                     var icon = Plugin.Textures.GetFromGameIcon(new GameIconLookup(selected.Items[0].Icon))
@@ -244,6 +275,7 @@ internal sealed class ExamineWindow : Window
                 }
 
                 ImGui.TextWrapped(Name(selected) + Dyes(selected));
+                DrawIdentical(selected);
             }
         }
 
@@ -251,17 +283,38 @@ internal sealed class ExamineWindow : Window
         ImGui.PopStyleColor();
     }
 
+    private void DrawIdentical(GearPiece piece)
+    {
+        if (piece.Items.Count < 2)
+            return;
+
+        ImGui.Separator();
+        ImGui.PushStyleColor(ImGuiCol.Text, 0xFF20C0FF);
+        ImGui.TextWrapped(Loc.T(Loc.Identical));
+        ImGui.PopStyleColor();
+        ImGui.TextWrapped(Loc.T(Loc.IdenticalNote));
+
+        var needed = GearReader.DyesNeeded(piece.Stain0, piece.Stain1);
+        foreach (var other in piece.Items.Skip(1))
+        {
+            ImGui.Bullet();
+            if (ImGui.Selectable($"{Loc.ItemName(other.RowId)}##{other.RowId}"))
+                plugin.TryOn(other.RowId, piece.Stain0, piece.Stain1);
+            if (other.DyeCount < needed)
+                ImGui.TextDisabled(Loc.T(Loc.NoDye));
+        }
+    }
+
     private static string Name(GearPiece piece) => piece.Items.Count > 0
-        ? piece.Items[0].Name.ExtractText()
-        : $"Peça exclusiva de NPC ({piece.Model})";
+        ? Loc.ItemName(piece.Items[0].RowId)
+        : $"{Loc.T(Loc.Exclusive)} ({piece.Model})";
 
     private static string Dyes(GearPiece piece)
     {
-        var sheet = Plugin.Data.GetExcelSheet<Stain>();
         var text = "";
         foreach (var id in new[] { piece.Stain0, piece.Stain1 })
-            if (id != 0 && sheet.TryGetRow(id, out var stain))
-                text += $" | {stain.Name.ExtractText()}";
+            if (id != 0)
+                text += $" | {Loc.DyeName(id)}";
         return text;
     }
 }

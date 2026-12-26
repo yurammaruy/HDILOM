@@ -9,14 +9,13 @@ using GameCharacter = FFXIVClientStructs.FFXIV.Client.Game.Character.Character;
 namespace HDILOM;
 
 // Index: 0-9 = equipamentos, 10 = arma, 11 = mão secundária.
-public sealed record GearPiece(int Index, string Slot, IReadOnlyList<Item> Items, byte Stain0, byte Stain1, string Model);
+public sealed record GearPiece(int Index, IReadOnlyList<Item> Items, byte Stain0, byte Stain1, string Model);
 
 public sealed record NpcLook(string Name, uint NpcId, List<GearPiece> Pieces);
 
 internal static unsafe class GearReader
 {
-    private static readonly string[] SlotNames =
-        { "Cabeça", "Corpo", "Mãos", "Pernas", "Pés", "Brincos", "Colar", "Pulseiras", "Anel (dir.)", "Anel (esq.)" };
+    private const int GearSlots = 10;
 
     /// <summary>Só NPCs comuns (EventNpc) com modelo humano (ModelChara.Type = 1).</summary>
     public static bool CanExamine(IGameObject? obj)
@@ -55,10 +54,13 @@ internal static unsafe class GearReader
 
             var key = w.Id | ((ulong)w.Type << 16) | ((ulong)w.Variant << 32);
             var off = slot == 1;
+            var o = chara->DrawData.Weapon(DrawDataContainer.WeaponSlot.OffHand).ModelId;
+            var offKey = o.Id | ((ulong)o.Type << 16) | ((ulong)o.Variant << 32);
             var found = items.Where(i =>
             {
                 var c = i.EquipSlotCategory.Value;
-                if (!off) return c.MainHand == 1 && i.ModelMain == key;
+                if (!off)
+                    return c.MainHand == 1 && i.ModelMain == key && (i.ModelSub == 0 || i.ModelSub == offKey);
                 // A mão secundária pode ser um escudo ou o "par" de uma arma.
                 return (c.OffHand == 1 && i.ModelMain == key) || (c.MainHand == 1 && i.ModelSub == key);
             }).ToList();
@@ -67,11 +69,11 @@ internal static unsafe class GearReader
             if (off && pieces.Count > 0 && found.Any(f => pieces[0].Items.Any(m => m.RowId == f.RowId)))
                 continue;
 
-            pieces.Add(new GearPiece(10 + slot, off ? "Mão secundária" : "Arma", found, w.Stain0, w.Stain1,
+            pieces.Add(new GearPiece(10 + slot, Sorted(found, w.Stain0, w.Stain1), w.Stain0, w.Stain1,
                 $"w{w.Id:D4} b{w.Type:D4} v{w.Variant}"));
         }
 
-        for (var slot = 0; slot < SlotNames.Length; slot++)
+        for (var slot = 0; slot < GearSlots; slot++)
         {
             var e = chara->DrawData.Equipment((DrawDataContainer.EquipmentSlot)slot);
             if (e.Id is 0 or 9903) continue; // vazio
@@ -79,11 +81,17 @@ internal static unsafe class GearReader
             var key = e.Id | ((ulong)e.Variant << 16);
             var index = slot;
             var found = items.Where(i => i.ModelMain == key && Fits(i.EquipSlotCategory.Value, index)).ToList();
-            pieces.Add(new GearPiece(index, SlotNames[slot], found, e.Stain0, e.Stain1, $"e{e.Id:D4} v{e.Variant}"));
+            pieces.Add(new GearPiece(index, Sorted(found, e.Stain0, e.Stain1), e.Stain0, e.Stain1, $"e{e.Id:D4} v{e.Variant}"));
         }
 
         return new NpcLook(obj.Name.TextValue, obj.BaseId, pieces);
     }
+
+    // Primeiro os itens que aceitam as mesmas tinturas do NPC.
+    private static List<Item> Sorted(List<Item> items, byte stain0, byte stain1) =>
+        items.OrderByDescending(i => i.DyeCount >= DyesNeeded(stain0, stain1)).ThenBy(i => i.RowId).ToList();
+
+    public static int DyesNeeded(byte stain0, byte stain1) => stain1 != 0 ? 2 : stain0 != 0 ? 1 : 0;
 
     private static bool Fits(EquipSlotCategory c, int slot) => slot switch
     {

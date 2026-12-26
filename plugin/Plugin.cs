@@ -57,7 +57,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
             (nint)TargetSystem.MemberFunctionPointers.InteractWithObject, OnInteract);
         interactHook.Enable();
 
-        Commands.AddHandler(Command, new CommandInfo(OnCommand) { HelpMessage = "Examina o NPC selecionado." });
+        AddCommand();
         ContextMenu.OnMenuOpened += OnMenuOpened;
         Framework.Update += OnUpdate;
         Interface.UiBuilder.Draw += Draw;
@@ -79,13 +79,24 @@ public sealed unsafe class Plugin : IDalamudPlugin
 
     internal void TryOn(uint item, byte stain0, byte stain1) => tryOnQueue.Enqueue((item, stain0, stain1));
 
+    private void AddCommand() =>
+        Commands.AddHandler(Command, new CommandInfo(OnCommand) { HelpMessage = Loc.T(Loc.CommandHelp) });
+
+    internal void SetLanguage(int language)
+    {
+        Config.Language = language;
+        Interface.SavePluginConfig(Config);
+        Commands.RemoveHandler(Command);
+        AddCommand();
+    }
+
     private void OpenWindow() => window.IsOpen = true;
 
     private void Examine(Dalamud.Game.ClientState.Objects.Types.IGameObject? obj)
     {
         if (!GearReader.CanExamine(obj))
         {
-            Chat.Print("[HDILOM] Esse alvo não pode ser examinado.");
+            Chat.Print($"[How does it look on me?] {Loc.T(Loc.CannotExamine)}");
             return;
         }
 
@@ -108,7 +119,7 @@ public sealed unsafe class Plugin : IDalamudPlugin
         var id = obj.GameObjectId;
         args.AddMenuItem(new MenuItem
         {
-            Name = "Examinar",
+            Name = Loc.T(Loc.TabExamine),
             PrefixChar = 'H',
             OnClicked = _ => Examine(Find(id)),
         });
@@ -169,10 +180,10 @@ public sealed unsafe class Plugin : IDalamudPlugin
         if (!ImGui.BeginPopup("##hdilom-menu"))
             return;
 
-        if (ImGui.Selectable("Examinar"))
+        if (ImGui.Selectable(Loc.T(Loc.TabExamine)))
             Examine(Find(popupTarget));
 
-        if (ImGui.Selectable("Conversar") && Find(popupTarget) is { } npc)
+        if (ImGui.Selectable(Loc.T(Loc.Talk)) && Find(popupTarget) is { } npc)
             interactHook.Original(TargetSystem.Instance(), (GameObject*)npc.Address, true);
 
         ImGui.EndPopup();
