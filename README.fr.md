@@ -19,6 +19,7 @@ Le marchand au manteau parfait. L’habitante dont la jupe irait avec votre proc
 | Vous en souvenir | **Lien dans le chat** ou **Copier le nom** |
 | Savoir si vous l’avez | **Rechercher l’objet** dans vos inventaires |
 | D’autres choix | Badge **+N** : objets au **même modèle et à la même texture**, signalés comme suggestions |
+| Pièce réservée aux PNJ | propose des objets au **même modèle 3D**, classés par ressemblance (cadre orange **~**) |
 
 <p align="center"><img src="images/bar-divider.png" alt="" width="100%"></p>
 

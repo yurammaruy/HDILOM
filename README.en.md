@@ -19,6 +19,7 @@ The vendor with the perfect coat. The local whose skirt belongs in your next gla
 | To remember it | **Link in chat** or **Copy name** |
 | To know if you own it | **Search for item** in your inventories |
 | Other options | **+N** badge: items with the **same model and texture**, marked as suggestions |
+| NPC-only piece | Suggests items with the **same 3D model**, ranked by similarity (orange **~** frame) |
 
 <p align="center"><img src="images/bar-divider.png" alt="" width="100%"></p>
 

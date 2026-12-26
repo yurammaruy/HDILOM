@@ -19,6 +19,7 @@ Aquele vendedor com o casaco perfeito. Aquela moradora com a saia que combina co
 | Não esquecer | **Link no chat** ou **Copiar nome** |
 | Ver se já tem | **Procurar item** nos seus inventários |
 | Outras opções | Selo **+N**: itens com **o mesmo modelo e textura** da peça, marcados como sugestões |
+| Peça exclusiva de NPC | Sugere itens com o **mesmo modelo 3D**, separados por semelhança (moldura laranja **~**) |
 
 <p align="center"><img src="images/bar-divider.png" alt="" width="100%"></p>
 

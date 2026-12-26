@@ -101,8 +101,9 @@ internal sealed class ExamineWindow : Window
 
         if (ImGui.Button(Loc.T(Loc.TryAll), new Vector2(-1, 0)))
         {
-            foreach (var piece in Look.Pieces.Where(p => p.Items.Count > 0))
-                plugin.TryOn(piece.Items[0].RowId, piece.Stain0, piece.Stain1);
+            foreach (var piece in Look.Pieces)
+                if (piece.BestItem is { } best)
+                    plugin.TryOn(best, piece.Stain0, piece.Stain1);
         }
 
         DrawOptions();
@@ -178,10 +179,10 @@ internal sealed class ExamineWindow : Window
             selected = piece;
 
         draw.AddRectFilled(pos, pos + size, ImGui.GetColorU32(Panel), 6);
-        if (piece is { Items.Count: > 0 })
+        if (piece?.BestItem is { } best)
         {
-            var icon = Plugin.Textures.GetFromGameIcon(new GameIconLookup(piece.Items[0].Icon)).GetWrapOrEmpty();
-            draw.AddImage(icon.Handle, pos, pos + size);
+            var icon = Icon(best);
+            draw.AddImage(icon, pos, pos + size);
         }
         else
         {
@@ -192,6 +193,14 @@ internal sealed class ExamineWindow : Window
         }
 
         draw.AddRect(pos, pos + size, Frame, 6);
+
+        // Moldura laranja com "~": o ícone é de uma sugestão, não da peça do NPC.
+        if (piece is { Items.Count: 0, Similar.Count: > 0 })
+        {
+            draw.AddRect(pos, pos + size, 0xFF0080FF, 6, ImDrawFlags.None, 3);
+            draw.AddRectFilled(pos, pos + new Vector2(14, 16) * Scale, 0xFF0080FF, 4);
+            draw.AddText(pos + new Vector2(3, 0), 0xFF000000, "~");
+        }
 
         // Selo dourado: há outros itens com aparência idêntica.
         if (piece is { Items.Count: > 1 })
@@ -229,6 +238,7 @@ internal sealed class ExamineWindow : Window
         if (piece.Items.Count == 0)
         {
             ImGui.TextUnformatted(Name(piece));
+            DrawSimilar(piece, true);
             return;
         }
 
@@ -267,15 +277,15 @@ internal sealed class ExamineWindow : Window
             else
             {
                 ImGui.TextDisabled(Loc.Slot(selected.Index));
-                if (selected.Items.Count > 0)
+                if (selected.BestItem is { } best)
                 {
-                    var icon = Plugin.Textures.GetFromGameIcon(new GameIconLookup(selected.Items[0].Icon))
-                        .GetWrapOrEmpty();
-                    ImGui.Image(icon.Handle, new Vector2(80, 80) * Scale);
+                    var icon = Icon(best);
+                    ImGui.Image(icon, new Vector2(80, 80) * Scale);
                 }
 
                 ImGui.TextWrapped(Name(selected) + Dyes(selected));
                 DrawIdentical(selected);
+                DrawSimilar(selected, false);
             }
         }
 
@@ -304,6 +314,66 @@ internal sealed class ExamineWindow : Window
                 ImGui.TextDisabled(Loc.T(Loc.NoDye));
         }
     }
+
+    // Sugestões para peças exclusivas, separadas por grau de semelhança.
+    private unsafe void DrawSimilar(GearPiece piece, bool inMenu)
+    {
+        if (piece.Items.Count > 0)
+            return;
+
+        ImGui.Separator();
+        if (piece.Similar.Count == 0)
+        {
+            if (inMenu) ImGui.TextUnformatted(Loc.T(Loc.NoSimilar));
+            else ImGui.TextWrapped(Loc.T(Loc.NoSimilar));
+            return;
+        }
+
+        var needed = GearReader.DyesNeeded(piece.Stain0, piece.Stain1);
+        var level = -1;
+        foreach (var similar in piece.Similar)
+        {
+            if (similar.Level != level)
+            {
+                level = similar.Level;
+                ImGui.PushStyleColor(ImGuiCol.Text, 0xFF0080FF);
+                var title = "~ " + Loc.T(Loc.Levels[level]);
+                if (inMenu) ImGui.TextUnformatted(title);
+                else ImGui.TextWrapped(title);
+                ImGui.PopStyleColor();
+            }
+
+            var name = Loc.ItemName(similar.RowId);
+            if (inMenu)
+            {
+                if (ImGui.BeginMenu($"{name}##{similar.RowId}"))
+                {
+                    if (ImGui.MenuItem(Loc.T(Loc.TryOn)))
+                        plugin.TryOn(similar.RowId, piece.Stain0, piece.Stain1);
+                    if (ImGui.MenuItem(Loc.T(Loc.Link)))
+                        Plugin.Chat.Print(SeString.CreateItemLink(similar.RowId, false));
+                    if (ImGui.MenuItem(Loc.T(Loc.Copy)))
+                        ImGui.SetClipboardText(name);
+                    if (ImGui.MenuItem(Loc.T(Loc.Search)))
+                        ItemFinderModule.Instance()->SearchForItem(similar.RowId, true);
+                    ImGui.EndMenu();
+                }
+            }
+            else
+            {
+                ImGui.Bullet();
+                if (ImGui.Selectable($"{name}##{similar.RowId}"))
+                    plugin.TryOn(similar.RowId, piece.Stain0, piece.Stain1);
+            }
+
+            if (Plugin.Data.GetExcelSheet<Item>().GetRow(similar.RowId).DyeCount < needed)
+                ImGui.TextDisabled(Loc.T(Loc.NoDye));
+        }
+    }
+
+    private static Dalamud.Bindings.ImGui.ImTextureID Icon(uint itemId) => Plugin.Textures
+        .GetFromGameIcon(new GameIconLookup(Plugin.Data.GetExcelSheet<Item>().GetRow(itemId).Icon))
+        .GetWrapOrEmpty().Handle;
 
     private static string Name(GearPiece piece) => piece.Items.Count > 0
         ? Loc.ItemName(piece.Items[0].RowId)

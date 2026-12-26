@@ -9,7 +9,14 @@ using GameCharacter = FFXIVClientStructs.FFXIV.Client.Game.Character.Character;
 namespace HDILOM;
 
 // Index: 0-9 = equipamentos, 10 = arma, 11 = mão secundária.
-public sealed record GearPiece(int Index, IReadOnlyList<Item> Items, byte Stain0, byte Stain1, string Model);
+public sealed record GearPiece(int Index, IReadOnlyList<Item> Items, byte Stain0, byte Stain1, string Model)
+{
+    // Só preenchido quando não existe item com o mesmo modelo.
+    public IReadOnlyList<SimilarItem> Similar { get; init; } = System.Array.Empty<SimilarItem>();
+
+    // Item usado no ícone e no "Experimentar tudo": o exato ou a melhor sugestão.
+    public uint? BestItem => Items.Count > 0 ? Items[0].RowId : Similar.Count > 0 ? Similar[0].RowId : null;
+}
 
 public sealed record NpcLook(string Name, uint NpcId, List<GearPiece> Pieces);
 
@@ -70,7 +77,12 @@ internal static unsafe class GearReader
                 continue;
 
             pieces.Add(new GearPiece(10 + slot, Sorted(found, w.Stain0, w.Stain1), w.Stain0, w.Stain1,
-                $"w{w.Id:D4} b{w.Type:D4} v{w.Variant}"));
+                $"w{w.Id:D4} b{w.Type:D4} v{w.Variant}")
+            {
+                Similar = found.Count > 0 ? System.Array.Empty<SimilarItem>() : Similarity.Find(
+                    items.Where(i => off ? i.EquipSlotCategory.Value.OffHand == 1 : i.EquipSlotCategory.Value.MainHand == 1),
+                    10 + slot, w.Id, w.Type, w.Variant),
+            });
         }
 
         for (var slot = 0; slot < GearSlots; slot++)
@@ -81,7 +93,11 @@ internal static unsafe class GearReader
             var key = e.Id | ((ulong)e.Variant << 16);
             var index = slot;
             var found = items.Where(i => i.ModelMain == key && Fits(i.EquipSlotCategory.Value, index)).ToList();
-            pieces.Add(new GearPiece(index, Sorted(found, e.Stain0, e.Stain1), e.Stain0, e.Stain1, $"e{e.Id:D4} v{e.Variant}"));
+            pieces.Add(new GearPiece(index, Sorted(found, e.Stain0, e.Stain1), e.Stain0, e.Stain1, $"e{e.Id:D4} v{e.Variant}")
+            {
+                Similar = found.Count > 0 ? System.Array.Empty<SimilarItem>() : Similarity.Find(
+                    items.Where(i => Fits(i.EquipSlotCategory.Value, index)), index, e.Id, 0, e.Variant),
+            });
         }
 
         return new NpcLook(obj.Name.TextValue, obj.BaseId, pieces);

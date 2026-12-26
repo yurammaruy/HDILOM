@@ -70,5 +70,15 @@ internal static class Loc
     public static readonly string[] Exclusive = { "Peça exclusiva de NPC", "NPC-only piece", "NPC専用装備", "Nur für NPCs", "Pièce réservée aux PNJ" };
     public static readonly string[] Identical = { "Aparência idêntica (sugestões)", "Identical look (suggestions)", "同じ見た目（おすすめ）", "Identisches Aussehen (Vorschläge)", "Apparence identique (suggestions)" };
     public static readonly string[] IdenticalNote = { "Mesmo modelo e textura da peça acima. Clique para experimentar.", "Same model and texture as the piece above. Click to try on.", "上の装備と同じモデル・テクスチャ。クリックで試着。", "Gleiches Modell und gleiche Textur wie oben. Zum Anprobieren klicken.", "Même modèle et même texture que ci-dessus. Cliquez pour essayer." };
+    public static readonly string[] NoSimilar = { "Nenhum item de jogador usa este modelo.", "No player item uses this model.", "このモデルを使うプレイヤー装備はありません。", "Kein Spielergegenstand nutzt dieses Modell.", "Aucun objet joueur n'utilise ce modèle." };
+
+    // Na ordem dos graus de SimilarItem.Level.
+    public static readonly string[][] Levels =
+    {
+        new[] { "Visual idêntico", "Identical look", "見た目が同じ", "Identisches Aussehen", "Apparence identique" },
+        new[] { "Mesma cor, detalhes diferentes", "Same colors, details differ", "同じ色、細部が違う", "Gleiche Farben, andere Details", "Mêmes couleurs, détails différents" },
+        new[] { "Mesmo formato, outra cor", "Same shape, other colors", "同じ形、色違い", "Gleiche Form, andere Farben", "Même forme, autres couleurs" },
+    };
+
     public static readonly string[] NoDye = { "não aceita todas as tinturas do NPC", "cannot take all of the NPC's dyes", "NPCの染色をすべて再現できません", "nicht alle NPC-Färbungen möglich", "n'accepte pas toutes les teintures du PNJ" };
 }

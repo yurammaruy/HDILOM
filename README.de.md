@@ -19,6 +19,7 @@ Der Händler mit dem perfekten Mantel. Die Bewohnerin mit dem Rock für dein nä
 | Es dir merken | **Im Chat verlinken** oder **Namen kopieren** |
 | Wissen, ob du es hast | **Gegenstand suchen** in deinen Inventaren |
 | Alternativen | **+N**: Gegenstände mit **gleichem Modell und gleicher Textur**, als Vorschläge markiert |
+| Reines NPC-Teil | schlägt Gegenstände mit **gleichem 3D-Modell** vor, nach Ähnlichkeit (orangefarbener **~**-Rahmen) |
 
 <p align="center"><img src="images/bar-divider.png" alt="" width="100%"></p>
 
