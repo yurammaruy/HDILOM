@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>1.1.0.0</Version>
+    <Version>1.2.0.0</Version>
     <Author>Lirou</Author>
     <Name>How does it look on me?</Name>
-    <Punchline>Examine a roupa dos NPCs e experimente em você.</Punchline>
-    <Description>Clique com o botão direito em um NPC humanoide e escolha "Examinar" para ver o equipamento dele, descobrir os nomes e experimentar. Comando: /hdilom (examina o alvo atual).</Description>
+    <Punchline>Gostou da roupa daquele NPC? Descubra o nome e experimente em você.</Punchline>
+    <Description>Aquele visual no NPC tem nome. Clique com o botão direito, escolha "Examinar", veja cada peça e tintura, e experimente no seu personagem. Comando: /hdilom. Plugin não oficial.</Description>
     <Tags>glamour;npc;examine</Tags>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>

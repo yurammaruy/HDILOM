@@ -95,11 +95,52 @@ internal sealed class ExamineWindow : Window
             Plugin.Interface.SavePluginConfig(Plugin.Config);
         }
 
-        if (Look is not null && ImGui.SmallButton("Não examinar este NPC"))
+        // Bloquear pede confirmação, para evitar clique acidental.
+        if (Look is not null)
         {
-            Plugin.Config.BlockedNpcs.Add(Look.NpcId);
-            Plugin.Interface.SavePluginConfig(Plugin.Config);
-            Look = null;
+            if (ImGui.SmallButton("Não examinar este NPC"))
+                ImGui.OpenPopup("confirmar");
+
+            if (ImGui.BeginPopup("confirmar"))
+            {
+                ImGui.TextUnformatted($"Bloquear {Look.Name}?");
+                if (ImGui.Button("Sim, bloquear"))
+                {
+                    Plugin.Config.BlockedNpcs.Add(Look.NpcId);
+                    Plugin.Interface.SavePluginConfig(Plugin.Config);
+                    Look = null;
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.SameLine();
+                if (ImGui.Button("Cancelar"))
+                    ImGui.CloseCurrentPopup();
+
+                ImGui.EndPopup();
+            }
+        }
+
+        DrawBlocked();
+    }
+
+    private static void DrawBlocked()
+    {
+        var blocked = Plugin.Config.BlockedNpcs;
+        if (blocked.Count == 0 || !ImGui.CollapsingHeader($"NPCs bloqueados ({blocked.Count})###bloqueados"))
+            return;
+
+        var names = Plugin.Data.GetExcelSheet<ENpcResident>();
+        foreach (var id in blocked.ToArray())
+        {
+            var name = names.TryGetRow(id, out var npc) ? npc.Singular.ExtractText() : $"NPC {id}";
+            if (ImGui.SmallButton($"Desbloquear##{id}"))
+            {
+                blocked.Remove(id);
+                Plugin.Interface.SavePluginConfig(Plugin.Config);
+            }
+
+            ImGui.SameLine();
+            ImGui.TextUnformatted(name);
         }
     }
 

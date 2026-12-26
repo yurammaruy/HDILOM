@@ -1,20 +1,18 @@
-# Compila o plugin no servidor do GitHub e publica o link de instalacao
-# (repo.json) para o Dalamud. Ninguem precisa instalar nada no PC.
+# Compila e publica o plugin sozinho a cada "Push origin" do GitHub Desktop
+# que altere algo em plugin/ (ou este arquivo).
 #
-# Como usar: aba "Actions" > "Compilar e publicar o plugin" > "Run workflow".
-# (ou crie uma nova "Release" com uma tag como v1.0.0 - roda sozinho)
+# A versao e automatica: usa a do HDILOM.csproj se ela for maior que a ultima
+# publicada; senao soma 1 no ultimo numero (1.2.0, 1.2.1, 1.2.2...).
 
 name: Compilar e publicar o plugin
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - "plugin/**"
+      - ".github/workflows/publicar-plugin.yml"
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Versao do plugin (exemplo: 1.0.0)"
-        required: true
-        default: "1.0.0"
 
 permissions:
   contents: write
@@ -42,19 +40,19 @@ jobs:
       - name: Definir a versao
         id: ver
         env:
-          EVENTO: ${{ github.event_name }}
-          TAG_RELEASE: ${{ github.event.release.tag_name }}
-          VERSAO_MANUAL: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$EVENTO" = "release" ]; then V="$TAG_RELEASE"; else V="$VERSAO_MANUAL"; fi
-          V="${V#v}"
-          if ! [[ "$V" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then
-            echo "Versao invalida: $V (use algo como 1.1.0)"; exit 1
+          BASE=$(sed -n 's:.*<Version>\([0-9]*\.[0-9]*\.[0-9]*\).*</Version>.*:\1:p' plugin/HDILOM.csproj | tr -d '\r')
+          TAGS=$(gh release list --limit 200 --json tagName -q '.[].tagName')
+          LAST=$(echo "$TAGS" | tr -d '\r' | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+          if [ -z "$LAST" ] || { [ "$BASE" != "$LAST" ] && [ "$(printf '%s\n%s\n' "$BASE" "$LAST" | sort -V | tail -n 1)" = "$BASE" ]; }; then
+            V="$BASE"
+          else
+            V="${LAST%.*}.$(( ${LAST##*.} + 1 ))"
           fi
-          IFS=. read -r a b c d <<< "$V"
-          if [ "$EVENTO" = "release" ]; then TAG="$TAG_RELEASE"; else TAG="v$V"; fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "v4=${a}.${b:-0}.${c:-0}.${d:-0}" >> "$GITHUB_OUTPUT"
+          echo "Versao: $V"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          echo "v4=$V.0" >> "$GITHUB_OUTPUT"
 
       - name: Baixar o Dalamud (necessario para compilar)
         shell: pwsh
@@ -115,15 +113,19 @@ jobs:
           git fetch origin main
           git checkout -B main origin/main
           python - <<'PY'
-          import json, os, time
+          import json, os, subprocess, time
+          import xml.etree.ElementTree as ET
           repo = os.environ["REPO"]; ver = os.environ["VERSAO"]; tag = os.environ["TAG"]
           dl = f"https://github.com/{repo}/releases/latest/download/latest.zip"
+          proj = ET.parse("plugin/HDILOM.csproj").getroot()
+          txt = lambda n: proj.findtext(f".//{n}")
+          nota = subprocess.check_output(["git", "log", "-1", "--pretty=%s", os.environ["GITHUB_SHA"]]).decode("utf-8").strip()
           d = {
             "Author": "Lirou",
             "Name": "How does it look on me?",
             "InternalName": "HDILOM",
-            "Punchline": "Examine a roupa dos NPCs e experimente em voce.",
-            "Description": "Botao direito em NPC humanoide > Examinar. Plugin nao oficial.",
+            "Punchline": txt("Punchline"),
+            "Description": txt("Description"),
             "Tags": ["glamour", "npc", "examine"],
             "ApplicableVersion": "any",
             "DalamudApiLevel": 15,
@@ -135,7 +137,7 @@ jobs:
             "IsHide": False,
             "IsTestingExclusive": False,
             "LastUpdate": int(time.time()),
-            "Changelog": f"Versao {ver}",
+            "Changelog": f"{ver}: {nota}",
           }
           with open("repo.json", "w", encoding="utf-8", newline="\n") as f:
               json.dump([d], f, indent=2, ensure_ascii=False)
