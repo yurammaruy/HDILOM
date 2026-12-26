@@ -4,6 +4,7 @@
     "Name": "How does it look on me?",
     "InternalName": "HDILOM",
     "Punchline": "Gostou da roupa daquele NPC? Descubra o nome e experimente em você.",
+    "IconUrl": "https://raw.githubusercontent.com/yurammaruy/HDILOM/main/images/icon.png",
     "Description": "Aquele visual no NPC tem nome. Clique com o botão direito, escolha \"Examinar\", veja cada peça e tintura, e experimente no seu personagem. Comando: /hdilom. Plugin não oficial.",
     "Tags": [
       "glamour",
@@ -12,14 +13,14 @@
     ],
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
-    "AssemblyVersion": "1.2.0.0",
+    "AssemblyVersion": "1.3.0.0",
     "RepoUrl": "https://github.com/yurammaruy/HDILOM",
     "DownloadLinkInstall": "https://github.com/yurammaruy/HDILOM/releases/latest/download/latest.zip",
     "DownloadLinkUpdate": "https://github.com/yurammaruy/HDILOM/releases/latest/download/latest.zip",
     "DownloadLinkTesting": "https://github.com/yurammaruy/HDILOM/releases/latest/download/latest.zip",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1798268770,
-    "Changelog": "1.2.0.0: Merge branch 'main' of https://github.com/yurammaruy/HDILOM"
+    "LastUpdate": 1798291690,
+    "Changelog": "1.3.0.0: Merge branch 'main' of https://github.com/yurammaruy/HDILOM"
   }
 ]
